@@ -1,0 +1,24 @@
+export type Row = Record<string, unknown>;
+export type Dataset = { table: string; label: string; columns: string[]; details?: string[]; order: string; reason: string };
+const readOnly = "Read-only: existing database grants do not authorize admin edits here.";
+export const datasets: Dataset[] = [
+  { table: "tasks", label: "Tasks", columns: ["task_number", "title", "status", "approval_status", "approval_requested_at", "pricing_status", "customer_id", "assigned_hero_id", "payment_method", "customer_budget_paise", "created_at"], details: ["description", "instructions", "expires_at", "category_id", "booking_mode", "scheduled_for", "cash_reconciliation_status", "cash_collected_paise"], order: "created_at", reason: "Status actions use the existing version-checked transition_task_status RPC. Assignment and cash reconciliation have no admin write path." },
+  { table: "profiles", label: "People", columns: ["full_name", "phone", "role", "status", "created_at"], order: "created_at", reason: readOnly },
+  { table: "hero_profiles", label: "TaskHeroes / KYC", columns: ["user_id", "kyc_status", "is_online", "rating_average", "completed_tasks", "created_at"], order: "created_at", reason: "KYC and operations admins can review optional identity submissions. TaskHeroes can accept work without KYC; only approved submissions earn a verified badge." },
+  { table: "service_provider_profiles", label: "Service providers", columns: ["business_name", "owner_id", "review_status", "starting_price_paise", "service_areas", "review_notes", "created_at"], details: ["short_description", "details", "category_id", "languages", "submitted_at", "reviewed_at", "reviewed_by", "published_at"], order: "created_at", reason: "Operations and super admins can review providers. Other memberships have read-only access. Supabase enforces the update policy." },
+  { table: "categories", label: "Categories", columns: ["name", "slug", "is_active", "requires_kyc", "sort_order"], details: ["description"], order: "sort_order", reason: "Operations admins can create and edit catalog categories. Changes are saved through the database-authorized RPC." },
+  { table: "support_tickets", label: "Support", columns: ["subject", "category", "status", "priority", "requester_id", "assigned_admin_id", "created_at"], details: ["description", "task_id", "resolved_at"], order: "created_at", reason: "Support and operations admins can update ticket status. Marketplace tickets are visible according to database policies." },
+  { table: "payments", label: "Payments", columns: ["task_id", "status", "kind", "amount_paise", "captured_paise", "refunded_paise", "created_at"], order: "created_at", reason: "Read-only ledger view. Receipt-backed manual online payments are recorded through the separate finance workflow and database RPC." },
+  { table: "refunds", label: "Refunds", columns: ["payment_id", "amount_paise", "reason", "status", "created_at"], order: "created_at", reason: readOnly },
+  { table: "payouts", label: "Payouts", columns: ["hero_id", "amount_paise", "status", "requested_at", "processed_at"], order: "requested_at", reason: "Read-only: payout execution is not granted. Marketplace payouts are visible to finance and super admins." },
+  { table: "wallets", label: "Wallets", columns: ["owner_type", "user_id", "business_id", "currency", "created_at"], order: "created_at", reason: readOnly },
+  { table: "wallet_ledger", label: "Wallet ledger", columns: ["wallet_id", "bucket", "direction", "reason", "amount_paise", "created_at"], order: "created_at", reason: "Read-only: ledger entries cannot be created or changed by this console." },
+  { table: "wallet_balances", label: "Wallet balances", columns: ["wallet_id", "bucket", "balance_paise"], order: "wallet_id", reason: "Read-only: balances are calculated by the security-invoker database view." },
+  { table: "task_expenses", label: "Task expenses", columns: ["task_id", "hero_id", "description", "amount_paise", "status", "created_at"], order: "created_at", reason: readOnly },
+  { table: "price_quotes", label: "Price quotes", columns: ["task_id", "pricing_rule_id", "subtotal_paise", "tax_paise", "platform_fee_paise", "hero_earning_paise", "total_paise", "expires_at", "created_at"], order: "created_at", reason: readOnly },
+  { table: "pricing_rules", label: "Pricing", columns: ["name", "city", "base_fee_paise", "per_km_paise", "minimum_fee_paise", "is_active", "valid_from", "valid_until"], order: "created_at", reason: "Read-only: pricing writes are not granted. Inactive rules are visible only to finance, operations and super admins." },
+];
+
+export const taskTransitions: Record<string, string[]> = {
+  assigned: ["cancelled"], accepted: ["cancelled"], en_route: ["cancelled"], arrived: ["cancelled"], in_progress: ["failed"], disputed: ["completed", "refund_pending"],
+};

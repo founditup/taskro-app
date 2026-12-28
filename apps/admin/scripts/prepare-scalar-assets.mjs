@@ -1,0 +1,13 @@
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mkdir, copyFile, readFile } from 'node:fs/promises';
+const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(resolve(appRoot,'package.json'));
+const root = resolve(dirname(require.resolve('@scalar/api-reference')), '..');
+const destination = resolve(appRoot,'public/docs-assets');
+await mkdir(destination, {recursive:true});
+const pkg = JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
+await copyFile(resolve(root,'dist/browser/standalone.js'),resolve(destination,`scalar-${pkg.version}.js`));
+await copyFile(resolve(root,'LICENSE'),resolve(destination,'scalar.LICENSE.txt'));
+console.log(`Prepared self-hosted Scalar ${pkg.version}`);

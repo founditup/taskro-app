@@ -1,0 +1,16 @@
+{
+  "name": "taskro",
+  "private": true,
+  "packageManager": "npm@10.9.8",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:admin": "npm run dev --prefix apps/admin",
+    "dev:taskhero": "npm run start -w @taskro/taskhero",
+    "dev:mobile": "npm run start -w @taskro/mobile",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "overrides": { "shell-quote": "^1.12.0" },
+  "engines": { "node": ">=20" }
+}

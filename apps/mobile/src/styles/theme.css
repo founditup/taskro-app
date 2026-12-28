@@ -1,0 +1,11 @@
+/* Web polish; native counterparts live in the shared Expo themes. */
+html, body, #root { height: 100%; background: #edf2ee; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+[role="button"], [role="tab"], [role="radio"] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .16s, opacity .16s, transform .16s; }
+[role="button"]:active { transform: scale(.985); }
+[role="button"]:focus-visible, [role="tab"]:focus-visible, [role="radio"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #306d38; outline-offset: 3px; }
+input, textarea { accent-color: #306d38; }
+#taskro-location-header { background: linear-gradient(120deg, #306d38, #306d38); }
+#taskro-service-banner { background: linear-gradient(140deg, #306d38 0%, #306d38 55%, #e8f5e8 100%); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

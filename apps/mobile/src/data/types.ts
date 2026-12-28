@@ -1,0 +1,7 @@
+export type TaskCategoryId = 'pickup-drop' | 'shopping-drop' | 'personal-assistant' | 'custom-task';
+export type TaskStatus = 'draft' | 'payment-pending' | 'requested' | 'finding-hero' | 'hero-assigned' | 'accepted' | 'on-the-way' | 'arrived' | 'in-progress' | 'proof-submitted' | 'awaiting-confirmation' | 'completed' | 'payment-released' | 'rated' | 'cancelled' | 'expired' | 'failed' | 'disputed' | 'refund-pending' | 'refunded';
+
+export type TaskCategory = { id: TaskCategoryId; title: string; description: string; icon: 'cube-outline' | 'basket-outline' | 'people-outline' | 'sparkles-outline'; examples: readonly string[] };
+/** Actual task list projection with database column names and nullability. */
+export type TaskSummary = { id: string; task_number: string; category_id: string; title: string; status: 'draft' | 'payment_pending' | 'requested' | 'finding_hero' | 'assigned' | 'accepted' | 'en_route' | 'arrived' | 'started' | 'in_progress' | 'proof_submitted' | 'awaiting_confirmation' | 'completed' | 'payment_released' | 'rated' | 'cancelled' | 'expired' | 'failed' | 'disputed' | 'refund_pending' | 'refunded'; scheduled_for: string | null; customer_budget_paise: number | null; created_at: string };
+export type HeroSummary = { id: string; name: string; rating: number; completedTasks: number; distanceKm: number; etaMinutes: number; skills: readonly TaskCategoryId[]; verified: boolean };

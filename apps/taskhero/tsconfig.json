@@ -1,0 +1,4 @@
+{
+  "extends": "../mobile/tsconfig.json",
+  "include": ["app/**/*.tsx", "expo-env.d.ts"]
+}

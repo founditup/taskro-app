@@ -1,0 +1,74 @@
+{
+  "name": "@taskro/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "build:web": "expo export --platform web",
+    "test": "node --test tests/*.test.cjs src/features/maps/*.test.cjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "node ../../node_modules/eslint/bin/eslint.js .",
+    "doctor": "expo-doctor"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "15.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "2.112.4",
+    "@taskro/maps": "^0.1.0",
+    "expo": "~57.0.26",
+    "expo-audio": "57.0.5",
+    "expo-constants": "~57.0.20",
+    "expo-document-picker": "~57.0.3",
+    "expo-font": "^57.0.4",
+    "expo-image-picker": "~57.0.20",
+    "expo-linking": "~57.0.11",
+    "expo-location": "~57.0.20",
+    "expo-router": "~57.0.24",
+    "expo-status-bar": "57.0.1",
+    "firebase": "^12.4.0",
+    "maplibre-gl": "^5.24.0",
+    "mappls-map-react-native": "^2.0.3",
+    "prop-types": "^15.8.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-url-polyfill": "3.0.0",
+    "react-native-web": "0.21.2",
+    "react-native-webview": "13.16.1",
+    "toqr": "0.1.1"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "19.2.18",
+    "eslint": "9.39.5",
+    "eslint-config-expo": "~57.0.2",
+    "expo-doctor": "1.20.3",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "shell-quote": "^1.12.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "mappls-map-react-native"
+        ]
+      },
+      "ios": {
+        "exclude": [
+          "mappls-map-react-native"
+        ]
+      }
+    }
+  }
+}

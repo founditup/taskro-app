@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Taskro",
+    "slug": "taskro",
+    "version": "0.1.1",
+    "orientation": "portrait",
+    "icon": "./assets/brand/taskro-mark-v2.png",
+    "scheme": "taskro",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.taskro.mobile",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Allow Taskro to record voice notes and make voice and video calls.",
+        "NSCameraUsageDescription": "Allow Taskro to use your camera when you start or answer a video call."
+      },
+      "buildNumber": "2"
+    },
+    "android": {
+      "package": "com.taskro.mobile",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/taskro-mark-v2.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "predictiveBackGestureEnabled": true,
+      "versionCode": 2
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/brand/taskro-mark-v2.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Taskro to record voice notes and make calls.",
+          "recordAudioAndroid": true
+        }
+      ],
+      "./plugins/with-mappls-sdk",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Taskro to use your location for nearby TaskHeroes, accurate pricing and live task tracking."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "taskroo2026s-team",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "a118c47c-02e1-45b0-a96a-fc535c6bcae4"
+      }
+    }
+  }
+}

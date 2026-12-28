@@ -1,0 +1,26 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "apk": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://wswztjhjtromzitusjmd.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_3M3f2XWTGoREt-KLIfq9QQ_1KeN7cEp",
+        "EXPO_PUBLIC_MAPPLS_API_KEY": "rkrjgszehvidshpvzfrerbpheobqojfydihw"
+      },
+      "environment": "production"
+    },
+    "ios-simulator": {
+      "extends": "apk",
+      "ios": {
+        "simulator": true,
+        "buildConfiguration": "Release"
+      }
+    }
+  }
+}

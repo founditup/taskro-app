@@ -1,0 +1,2 @@
+-- Intentionally empty. Migrations install the live catalog configuration.
+-- Never seed example customers, tasks, prices, coupons, or financial activity.

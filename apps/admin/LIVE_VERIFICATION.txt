@@ -1,0 +1,20 @@
+Active dedicated super-admin authenticated. SELECT queries only.
+tasks: OK, 3 visible
+profiles: OK, 17 visible
+hero_profiles: OK, 4 visible
+service_provider_profiles: OK, 1 visible
+categories: OK, 8 visible
+support_tickets: OK, 1 visible
+payments: OK, 0 visible
+refunds: OK, 0 visible
+payouts: OK, 0 visible
+wallets: OK, 0 visible
+wallet_ledger: OK, 0 visible
+wallet_balances: OK, 0 visible
+task_expenses: OK, 0 visible
+price_quotes: OK, 0 visible
+pricing_rules: OK, 0 visible
+home_content: OK
+offline_payment_settings: OK
+offline_payment_claims: OK
+task_stops: OK

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
+    "moduleResolution": "Bundler", "esModuleInterop": true, "skipLibCheck": true,
+    "target": "ES2022", "module": "ESNext", "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx", "noEmit": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

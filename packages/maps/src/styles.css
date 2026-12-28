@@ -1,0 +1,4 @@
+/* Import this once from the parent application's global stylesheet/layout. */
+@import 'maplibre-gl/dist/maplibre-gl.css';
+.taskro-map-marker:focus-visible { outline: 3px solid #123c2c; outline-offset: 3px; }
+.taskro-map-marker:disabled { opacity: 1; }
