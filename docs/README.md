@@ -26,6 +26,8 @@ Start with the current implementation handbook. It distinguishes customer, worke
 
 ## Design and operations
 
+- [Focused investigation playbooks](playbooks/README.md)
+
 - [System overview](design/system-overview.md)
 - [Booking sequence](design/booking-sequence.md)
 - [Authorization model](design/authorization.md)
@@ -38,6 +40,7 @@ Start with the current implementation handbook. It distinguishes customer, worke
 ## API contracts
 
 - [120 source-observed operational API catalog](api/operations/README.md)
+- [81 database, Auth and Storage reference sheets](api/resources/README.md)
 - [Machine-readable operational catalog](api/operations/catalog.json)
 
 - [Detailed API integration handbook](api/README.md)

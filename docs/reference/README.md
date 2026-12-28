@@ -16,3 +16,5 @@ After deploying, check both reference pages render, downloads return valid docum
 The GitHub handbook in `docs/api` adds handwritten HTTP/managed-service guides and generated per-RPC pages. Run `npm run docs:generate` to refresh both the migration-derived spec and endpoint guides. `npm run docs:check` checks relative file links and both generators for drift. The per-RPC generator verifies synthetic request examples against required-key/type/enum constraints; it does not execute business operations.
 
 Keep the handwritten workflow, error, and result-interpretation guides in sync with actual callers. Detailed Markdown changes in GitHub do not automatically publish a new live portal deployment.
+
+The managed-service reference sheets live in `docs/api/resources`. They are generated last by `npm run docs:generate`, after the operational catalog. Their source-extraction tests are included in `npm run docs:check`. Operational investigation procedures are maintained separately in `docs/playbooks`; they are not generated or presented as completed live tests.

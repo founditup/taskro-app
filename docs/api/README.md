@@ -37,6 +37,10 @@ The business HTTP surface has **3 paths / 5 explicit operations**. Documentation
 
 The [full migration-derived reference](../reference/supabase-rpc.md) additionally inventories direct table usage, storage buckets, Realtime call sites, excluded service-only functions, and generation limits. Argument requiredness does not imply null is accepted by business validation. Source signatures do not establish remote migration parity.
 
+## Focused resource sheets
+
+[Open the 81 resource reference sheets](resources/README.md) for source-observed record, Auth and Storage operations. Each has input/projection/filter observations, every linked source call site, response semantics, context, recovery behavior and suggested acceptance procedures. These supplement the existing 120-operation catalog; they do not increase the number of implemented endpoints.
+
 ## Integration essentials
 
 - [Authentication, roles, and credential handling](authentication.md)
