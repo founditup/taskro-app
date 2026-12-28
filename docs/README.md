@@ -35,6 +35,10 @@ Start with the current implementation handbook. It distinguishes customer, worke
 
 ## API contracts
 
+- [Detailed API integration handbook](api/README.md)
+- [Per-endpoint RPC guides and examples](api/rpc/README.md)
+- [HTTP endpoint guides](api/http/places.md)
+
 - [HTTP route inventory](reference/http.md)
 - [Supabase RPC inventory](reference/supabase-rpc.md)
 - [Reference maintenance and generation](reference/README.md)

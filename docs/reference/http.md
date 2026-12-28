@@ -1,6 +1,6 @@
 # HTTP route reference
 
-Read-only, source-derived reference for every `apps/admin/app/**/route.ts` in this checkout. The exported `httpSpec` in `apps/admin/lib/documentation/openapi-http.ts` is OpenAPI 3.1 and plain JSON-compatible data for Scalar. Importing it performs no requests. The portal must disable request execution and credential entry; the spec alone cannot enforce Scalar UI settings. Reading this reference does not confirm a deployment, account authorization, payment settlement, email delivery, or launch readiness.
+Read-only, source-derived reference for the business handlers under `apps/admin/app/api`. The separate [documentation delivery guide](../api/http/documentation.md) covers the six read-only documentation route handlers. The exported `httpSpec` in `apps/admin/lib/documentation/openapi-http.ts` is OpenAPI 3.1 and plain JSON-compatible data for Scalar. Importing it performs no requests. The portal must disable request execution and credential entry; the spec alone cannot enforce Scalar UI settings. Reading this reference does not confirm a deployment, account authorization, payment settlement, email delivery, or launch readiness.
 
 Server: `https://taskro-admin.vercel.app`, recorded in source. Deployment parity was not checked. No live requests were made and no environment files were read.
 
@@ -11,7 +11,7 @@ Server: `https://taskro-admin.vercel.app`, recorded in source. Deployment parity
 | `api/places/route.ts` | `/api/places` | GET | 200, 400, 403, 503 | None; origin check only |
 | `api/internal/task-emails/route.ts` | `/api/internal/task-emails` | GET, POST | 200, 401, 503 | Internal cron shared secret; not a Supabase JWT |
 
-Coverage: **3/3 route files, 3 paths, 5/5 explicitly exported operations**, including the `POST = GET` email alias and explicit Firebase OPTIONS. Next.js supplies HEAD for GET and automatic OPTIONS where no OPTIONS handler exists; those framework behaviors are excluded from the explicit-operation count. Unsupported-method/framework errors and unhandled runtime failures do not have a stable JSON contract in these handlers. The older representative `/v1` endpoints in `docs/api-contracts.md` are design material and are not implemented routes in this inventory.
+Business API coverage: **3/3 route files, 3 paths, 5/5 explicitly exported operations**, including the `POST = GET` email alias and explicit Firebase OPTIONS. Next.js supplies HEAD for GET and automatic OPTIONS where no OPTIONS handler exists; those framework behaviors are excluded from the explicit-operation count. Unsupported-method/framework errors and unhandled runtime failures do not have a stable JSON contract in these handlers. The older representative `/v1` endpoints in `docs/api-contracts.md` are design material and are not implemented routes in this inventory.
 
 ## Authentication and roles
 

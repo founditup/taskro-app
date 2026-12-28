@@ -1,0 +1,22 @@
+# API documentation maintenance
+
+## Source of truth
+
+HTTP contracts come from explicit Next.js handlers. Database commands come from ordered migrations and literal application call sites. Documentation pages are generated from those contracts where possible; application ownership/RLS, called helpers, external provider settings, and deployed migration state still require review.
+
+## Update procedure
+
+1. Change the handler/migration and its relevant tests.
+2. Update HTTP OpenAPI when explicit handler parameters, responses, or methods change.
+3. Run `node scripts/generate-rpc-reference.mjs` after migration or app RPC usage changes.
+4. Run `node scripts/generate-api-guides.mjs` to refresh per-RPC guides and examples.
+5. Run `npm run docs:check` and the admin documentation tests.
+6. Review source links, observed grants/guards, shape-only examples, and unresolved returns. Do not replace unknowns with guessed fields.
+
+The per-RPC generator supports `--check` to verify deterministic output without writes. It detects missing or extra generated endpoint pages as well as changed contents. Maintain handwritten HTTP, authentication, retry, and workflow guides separately when behavior changes.
+
+## Compatibility
+
+Changing an argument name, dropping a default, changing an overload, returning different data, or tightening workflow prerequisites can break clients even without a URL change. Document affected app audiences and migration ordering. SQL volatility (`stable`/`volatile`/`immutable`) is not a semantic-versioning or compatibility promise.
+
+The public Scalar reference is read-only and separate from GitHub's Markdown handbook. Updating GitHub source does not automatically update a deployed reference unless its application is rebuilt and published. Report which destination was actually updated.

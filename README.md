@@ -87,6 +87,8 @@ Workspace commands can skip packages without a matching script. Consult the [tes
 
 ## Project handbook
 
+For endpoint-by-endpoint parameters, request examples, return boundaries, access evidence, and error recovery, see the [detailed API handbook](docs/api/README.md) and [RPC endpoint catalog](docs/api/rpc/README.md). Regenerate contracts and endpoint guides with `npm run docs:generate`.
+
 | Topic | Documentation |
 | --- | --- |
 | User and worker workflows | [Get Help](docs/handbook/customer.md), [TaskHero](docs/handbook/taskhero.md) |
