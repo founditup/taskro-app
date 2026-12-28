@@ -1,3 +1,5 @@
+<p align="center"><img src="../apps/mobile/assets/brand/taskro-logo.png" alt="Taskro — You task, we take care" width="300"></p>
+
 # Taskro documentation index
 
 Start with the current implementation handbook. It distinguishes customer, worker, and administrative workflows and explicitly identifies provider/platform limitations.
@@ -34,6 +36,9 @@ Start with the current implementation handbook. It distinguishes customer, worke
 - [Release acceptance matrix](operations/acceptance-matrix.md)
 
 ## API contracts
+
+- [120 source-observed operational API catalog](api/operations/README.md)
+- [Machine-readable operational catalog](api/operations/catalog.json)
 
 - [Detailed API integration handbook](api/README.md)
 - [Per-endpoint RPC guides and examples](api/rpc/README.md)

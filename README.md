@@ -1,3 +1,5 @@
+<p align="center"><img src="apps/mobile/assets/brand/taskro-logo.png" alt="Taskro — You task, we take care" width="300"></p>
+
 # Taskro
 
 **A local task marketplace connecting customers, TaskHeroes, and operations teams.**
@@ -86,6 +88,8 @@ npm run docs:check
 Workspace commands can skip packages without a matching script. Consult the [testing guide](docs/development/testing.md) for targeted checks, SQL fixtures, and native acceptance requirements. The admin build prepares the pinned Scalar browser assets; generated assets and builds are excluded from Git.
 
 ## Project handbook
+
+[**Explore the 120-operation API catalog**](docs/api/operations/README.md) — source-backed HTTP, RPC, record, authentication, and media operations, with access requirements, inputs, results, and source evidence.
 
 For endpoint-by-endpoint parameters, request examples, return boundaries, access evidence, and error recovery, see the [detailed API handbook](docs/api/README.md) and [RPC endpoint catalog](docs/api/rpc/README.md). Regenerate contracts and endpoint guides with `npm run docs:generate`.
 

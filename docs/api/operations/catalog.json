@@ -1,0 +1,3908 @@
+{
+  "title": "Taskro 120 source-observed operational API catalog",
+  "edition": 1,
+  "count": 120,
+  "counts": {
+    "http": 5,
+    "rpc": 34,
+    "postgrest": 55,
+    "auth": 7,
+    "storage": 19
+  },
+  "counting": "Unique method + wire-path templates. No SDK-only local helpers, duplicate call sites, RPC overloads, documentation routes, or framework-generated methods count toward 120.",
+  "scope": "Curated operational source inventory, not a live endpoint certification or an exhaustive provider API specification.",
+  "sourceInventory": {
+    "scannedFiles": 289,
+    "tableActionPairs": 55,
+    "authNetworkMethods": 7,
+    "storageRemotePairs": 21,
+    "additionalStoragePairsNotCounted": [
+      "quote-proposal-audio:info",
+      "quote-proposal-audio:upload"
+    ]
+  },
+  "operations": [
+    {
+      "id": "OP-001",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "http",
+      "method": "POST",
+      "endpoint": "/api/firebase/session",
+      "title": "Exchange a verified Firebase identity for a Supabase session",
+      "access": "See named security schemes and endpoint-specific role checks.",
+      "request": "Requires idToken in the JSON body and role customer or hero. Accepts Google sign-in with verified email or Indian phone sign-in; auth_time must be at most 600 seconds old and at most 60 seconds in the future. Optional Authorization: Bearer links to the current Supabase user and is checked only after identity lookup. A malformed/non-Bearer Authorization header is treated as absent. May create an account, bind identity, update profile phone/email, and issue tokens. Body fields other than idToken/role/name are ignored. Rejects content-length > 16000 or decoded request text length > 16000; content-type is not explicitly validated. No admin role is accepted.",
+      "response": "200: Supabase access and refresh tokens for the matched active account. Cache-Control: no-store; Vary: Origin. Successful exchange does not confer admin permissions.\n400: Invalid request (invalid JSON, null, array, or non-object); or Choose Get Help or TaskHero to continue (invalid role).\n401: Firebase sign-in is required (idToken missing, wrong type, or outside 40–12000 characters); expired Supabase linking session; or caught sign-in/verification exception.\n403: Origin not allowed; inactive, deleted, or unavailable Taskro account; or customer/hero role mismatch.\n409: Identity/email/phone belongs to another account; existing account must be linked first; account creation, identity binding, phone update, or email connection conflict.\n413: Request too large (declared content-length or decoded text length exceeds 16000).\n422: Enter your full name to finish creating your account (new account name length outside 2–120).\n503: Firebase sign-in disabled or server configuration missing; account lookup unavailable; or Supabase session generation/exchange unavailable.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/firebase/session/route.ts",
+          "line": 1
+        }
+      ],
+      "details": "../http/firebase-session.md"
+    },
+    {
+      "id": "OP-002",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "http",
+      "method": "OPTIONS",
+      "endpoint": "/api/firebase/session",
+      "title": "Check Firebase session CORS origin",
+      "access": "No user bearer required by this handler; conditional origin/provider checks apply.",
+      "request": "No body or authentication is checked. Same Origin allowlist as POST; absent Origin is accepted. Allowed responses advertise POST, OPTIONS and Authorization, Content-Type; Cache-Control: no-store; Vary: Origin. Access-Control-Allow-Origin is set only when Origin is supplied and allowed.",
+      "response": "204: Origin accepted; empty response body.\n403: Origin rejected; empty response body and no handler CORS headers.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/firebase/session/route.ts",
+          "line": 1
+        }
+      ],
+      "details": "../http/firebase-session.md"
+    },
+    {
+      "id": "OP-003",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "http",
+      "method": "GET",
+      "endpoint": "/api/places",
+      "title": "Geocode, autocomplete, or resolve a Google place",
+      "access": "No user bearer required by this handler; conditional origin/provider checks apply.",
+      "request": "No Supabase token is checked. Nonempty place_id takes precedence over mode and q. Otherwise mode=autocomplete chooses suggestions; all other mode values choose geocoding. q is trimmed and must have 3–200 characters only when place_id is absent/empty. Search is India scoped with a Coimbatore bias; details use languageCode=en and regionCode=IN. Upstream requests time out after 8 seconds. All handler responses use Cache-Control: no-store and Vary: Origin. Origin checks do not provide user authentication or rate limiting.",
+      "response": "200: place_id returns one resolved place. Autocomplete returns up to five suggestions without coordinates. Geocoding returns up to five coordinate-bearing places, including an empty list for ZERO_RESULTS or filtered invalid results.\n400: Invalid place (nonempty place_id fails validation); or Enter a place name (no place_id and trimmed q length outside 3–200).\n403: Origin not allowed.\n503: Missing server Google key, upstream denial, timeout, malformed upstream response, or invalid resolved details. code is present on every handler-defined 503.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/places/route.ts",
+          "line": 1
+        }
+      ],
+      "details": "../http/places.md"
+    },
+    {
+      "id": "OP-004",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "http",
+      "method": "GET",
+      "endpoint": "/api/internal/task-emails",
+      "title": "Deliver a queued task-email batch (internal cron)",
+      "access": "See named security schemes and endpoint-specific role checks.",
+      "request": "Side-effecting GET. Requires Authorization: Bearer <CRON_SECRET> (placeholder only), compared as an exact complete header using timingSafeEqual. Not a Supabase access token. Requires delivery enabled plus server Supabase and Resend configuration. Claims at most five jobs, sends through Resend, then acknowledges each job. The request has no consumed query parameters or body. Do not invoke from this reference.",
+      "response": "200: Queue batch acknowledged. accepted counts provider acceptances, not inbox delivery; failed counts provider failures.\n401: Unauthorized: missing, incorrect, or unconfigured cron shared secret.\n503: Email delivery is not configured; or Email queue unavailable (claim or acknowledgement failed).",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/internal/task-emails/route.ts",
+          "line": 1
+        }
+      ],
+      "details": "../http/task-emails.md"
+    },
+    {
+      "id": "OP-005",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "http",
+      "method": "POST",
+      "endpoint": "/api/internal/task-emails",
+      "title": "Deliver a queued task-email batch (POST alias)",
+      "access": "See named security schemes and endpoint-specific role checks.",
+      "request": "Exact source alias POST = GET: same shared-secret authorization, configuration gates, side effects, and responses. No request body or query parameter is consumed. Authorization: Bearer <CRON_SECRET> is a placeholder only. Do not invoke from this reference.",
+      "response": "200: Queue batch acknowledged. accepted counts provider acceptances, not inbox delivery; failed counts provider failures.\n401: Unauthorized: missing, incorrect, or unconfigured cron shared secret.\n503: Email delivery is not configured; or Email queue unavailable (claim or acknowledgement failed).",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/internal/task-emails/route.ts",
+          "line": 1
+        }
+      ],
+      "details": "../http/task-emails.md"
+    },
+    {
+      "id": "OP-006",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/accept_task_quote",
+      "title": "accept_task_quote",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021223920_optional_hero_kyc.sql",
+          "line": 112
+        }
+      ],
+      "details": "../rpc/accept_task_quote.md"
+    },
+    {
+      "id": "OP-007",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_approve_task",
+      "title": "admin_approve_task",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261225194856_approval_manual_upi.sql",
+          "line": 62
+        }
+      ],
+      "details": "../rpc/admin_approve_task.md"
+    },
+    {
+      "id": "OP-008",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_demo_requests",
+      "title": "admin_demo_requests",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "table(id uuid,state jsonb,version integer,expires_at timestamptz)",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261223020000_admin_demo_requests.sql",
+          "line": 2
+        }
+      ],
+      "details": "../rpc/admin_demo_requests.md"
+    },
+    {
+      "id": "OP-009",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_price_task",
+      "title": "admin_price_task",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261220133919_manual_task_pricing.sql",
+          "line": 117
+        }
+      ],
+      "details": "../rpc/admin_price_task.md"
+    },
+    {
+      "id": "OP-010",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_record_offline_payment",
+      "title": "admin_record_offline_payment",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261011135409_admin_manual_payment_receipts.sql",
+          "line": 34
+        }
+      ],
+      "details": "../rpc/admin_record_offline_payment.md"
+    },
+    {
+      "id": "OP-011",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_review_hero",
+      "title": "admin_review_hero",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.hero_profiles",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261005070000_kyc_review_evidence.sql",
+          "line": 24
+        }
+      ],
+      "details": "../rpc/admin_review_hero.md"
+    },
+    {
+      "id": "OP-012",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_review_provider",
+      "title": "admin_review_provider",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.service_provider_profiles",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261005010000_admin_actions.sql",
+          "line": 26
+        }
+      ],
+      "details": "../rpc/admin_review_provider.md"
+    },
+    {
+      "id": "OP-013",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_save_category",
+      "title": "admin_save_category",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.categories",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021223920_optional_hero_kyc.sql",
+          "line": 189
+        }
+      ],
+      "details": "../rpc/admin_save_category.md"
+    },
+    {
+      "id": "OP-014",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_save_offline_payment_settings",
+      "title": "admin_save_offline_payment_settings",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.offline_payment_settings or public.offline_payment_settings",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261011130201_offline_payment_instructions.sql",
+          "line": 46
+        },
+        {
+          "file": "supabase/migrations/20261225190631_company_upi_qr_upload.sql",
+          "line": 35
+        }
+      ],
+      "details": "../rpc/admin_save_offline_payment_settings.md"
+    },
+    {
+      "id": "OP-015",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_set_ticket_status",
+      "title": "admin_set_ticket_status",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.support_tickets",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261005010000_admin_actions.sql",
+          "line": 50
+        }
+      ],
+      "details": "../rpc/admin_set_ticket_status.md"
+    },
+    {
+      "id": "OP-016",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/answer_task_call",
+      "title": "answer_task_call",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "void",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021221524_call_expiry.sql",
+          "line": 30
+        }
+      ],
+      "details": "../rpc/answer_task_call.md"
+    },
+    {
+      "id": "OP-017",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/available_task_stop_coordinates",
+      "title": "available_task_stop_coordinates",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "table(task_id uuid,sequence_no smallint,latitude numeric,longitude numeric)",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222000000_admin_approval_broadcast.sql",
+          "line": 266
+        }
+      ],
+      "details": "../rpc/available_task_stop_coordinates.md"
+    },
+    {
+      "id": "OP-018",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/claim_task",
+      "title": "claim_task",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222000000_admin_approval_broadcast.sql",
+          "line": 194
+        }
+      ],
+      "details": "../rpc/claim_task.md"
+    },
+    {
+      "id": "OP-019",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/complete_task_checklist_item",
+      "title": "complete_task_checklist_item",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.task_checklist_items",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261005060000_task_completion_and_chat.sql",
+          "line": 25
+        }
+      ],
+      "details": "../rpc/complete_task_checklist_item.md"
+    },
+    {
+      "id": "OP-020",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/complete_task_with_code",
+      "title": "complete_task_with_code",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261226010000_task_completion_otp.sql",
+          "line": 118
+        }
+      ],
+      "details": "../rpc/complete_task_with_code.md"
+    },
+    {
+      "id": "OP-021",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/create_demo_room",
+      "title": "create_demo_room",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222010000_shared_demo_rooms.sql",
+          "line": 10
+        }
+      ],
+      "details": "../rpc/create_demo_room.md"
+    },
+    {
+      "id": "OP-022",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/end_task_call",
+      "title": "end_task_call",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "void",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021221105_quotes_and_calls.sql",
+          "line": 248
+        }
+      ],
+      "details": "../rpc/end_task_call.md"
+    },
+    {
+      "id": "OP-023",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/read_demo_room",
+      "title": "read_demo_room",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222010000_shared_demo_rooms.sql",
+          "line": 22
+        }
+      ],
+      "details": "../rpc/read_demo_room.md"
+    },
+    {
+      "id": "OP-024",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/request_task_completion_code",
+      "title": "request_task_completion_code",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261226010000_task_completion_otp.sql",
+          "line": 69
+        }
+      ],
+      "details": "../rpc/request_task_completion_code.md"
+    },
+    {
+      "id": "OP-025",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/respond_task_price",
+      "title": "respond_task_price",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222000000_admin_approval_broadcast.sql",
+          "line": 166
+        }
+      ],
+      "details": "../rpc/respond_task_price.md"
+    },
+    {
+      "id": "OP-026",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/save_task_hero_work_notes",
+      "title": "save_task_hero_work_notes",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.task_hero_work_notes",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261226034017_hero_work_notes.sql",
+          "line": 17
+        }
+      ],
+      "details": "../rpc/save_task_hero_work_notes.md"
+    },
+    {
+      "id": "OP-027",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/start_connection_call",
+      "title": "start_connection_call",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "uuid",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261028223654_direct_webrtc_connection_calls.sql",
+          "line": 54
+        }
+      ],
+      "details": "../rpc/start_connection_call.md"
+    },
+    {
+      "id": "OP-028",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/start_task_call",
+      "title": "start_task_call",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "uuid",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021221524_call_expiry.sql",
+          "line": 2
+        }
+      ],
+      "details": "../rpc/start_task_call.md"
+    },
+    {
+      "id": "OP-029",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/submit_cash_task",
+      "title": "submit_cash_task",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222000000_admin_approval_broadcast.sql",
+          "line": 66
+        }
+      ],
+      "details": "../rpc/submit_cash_task.md"
+    },
+    {
+      "id": "OP-030",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/submit_manual_pricing",
+      "title": "submit_manual_pricing",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222000000_admin_approval_broadcast.sql",
+          "line": 151
+        }
+      ],
+      "details": "../rpc/submit_manual_pricing.md"
+    },
+    {
+      "id": "OP-031",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/task_chat_people",
+      "title": "task_chat_people",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "table(task_id uuid,full_name text,avatar_path text)",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261028224737_call_notifications_profile_photos.sql",
+          "line": 27
+        }
+      ],
+      "details": "../rpc/task_chat_people.md"
+    },
+    {
+      "id": "OP-032",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/task_communication_access",
+      "title": "task_communication_access",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021225926_task_chat_attachments.sql",
+          "line": 35
+        }
+      ],
+      "details": "../rpc/task_communication_access.md"
+    },
+    {
+      "id": "OP-033",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/task_completion_code_status",
+      "title": "task_completion_code_status",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261226010000_task_completion_otp.sql",
+          "line": 174
+        }
+      ],
+      "details": "../rpc/task_completion_code_status.md"
+    },
+    {
+      "id": "OP-034",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/transition_task_status",
+      "title": "transition_task_status",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.tasks",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261226010000_task_completion_otp.sql",
+          "line": 214
+        }
+      ],
+      "details": "../rpc/transition_task_status.md"
+    },
+    {
+      "id": "OP-035",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/update_demo_room",
+      "title": "update_demo_room",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "jsonb",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261222010000_shared_demo_rooms.sql",
+          "line": 30
+        }
+      ],
+      "details": "../rpc/update_demo_room.md"
+    },
+    {
+      "id": "OP-036",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_review_offline_payment_claim",
+      "title": "admin_review_offline_payment_claim",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.offline_payment_claims",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261011130201_offline_payment_instructions.sql",
+          "line": 94
+        }
+      ],
+      "details": "../rpc/admin_review_offline_payment_claim.md"
+    },
+    {
+      "id": "OP-037",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_save_pricing_rule",
+      "title": "admin_save_pricing_rule",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.pricing_rules",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261005020000_admin_catalog.sql",
+          "line": 30
+        }
+      ],
+      "details": "../rpc/admin_save_pricing_rule.md"
+    },
+    {
+      "id": "OP-038",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/admin_submit_offline_payment_claim",
+      "title": "admin_submit_offline_payment_claim",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "public.offline_payment_claims",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261011130201_offline_payment_instructions.sql",
+          "line": 69
+        }
+      ],
+      "details": "../rpc/admin_submit_offline_payment_claim.md"
+    },
+    {
+      "id": "OP-039",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "rpc",
+      "method": "POST",
+      "endpoint": "/rest/v1/rpc/task_customer_display",
+      "title": "task_customer_display",
+      "access": "Authenticated EXECUTE observed in migration source; participant/membership/state checks and RLS still apply.",
+      "request": "Exact named JSON arguments, SQL defaults, guards and per-signature examples are documented in the linked endpoint guide.",
+      "response": "text",
+      "evidence": [
+        {
+          "file": "supabase/migrations/20261021221557_private_task_contact.sql",
+          "line": 5
+        }
+      ],
+      "details": "../rpc/task_customer_display.md"
+    },
+    {
+      "id": "OP-040",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/addresses",
+      "resource": "addresses",
+      "action": "insert",
+      "title": "insert addresses",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/account.tsx",
+          "line": 88,
+          "expression": "client.from('addresses').insert({ user_id: profile.id, label: address.label.trim(), address_line1: address.address_line1.trim(), city: address.city.trim(), state: address.state.trim(), postal_code: address.postal_code.trim() || null, latitude: point.latitude, longitude: point.longitude }).select(addressColumns).single()",
+          "chain": [
+            "insert",
+            "select",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/location/workBase.ts",
+          "line": 55,
+          "expression": "client.from('addresses').insert({ ...values, user_id: userId, business_id: null })\n      .select('id,user_id,label,address_line1,city,state,latitude,longitude,instructions').single()",
+          "chain": [
+            "insert",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-041",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/addresses",
+      "resource": "addresses",
+      "action": "select",
+      "title": "select addresses",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/home.tsx",
+          "line": 18,
+          "expression": "requireSupabase().from('addresses').select('label,address_line1,city').eq('user_id', id).order('is_favorite', { ascending: false }).limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/account.tsx",
+          "line": 54,
+          "expression": "client.from('addresses').select(addressColumns).eq('user_id', auth.user.id).order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/location/workBase.ts",
+          "line": 28,
+          "expression": "requireSupabase().from('addresses')\n    .select('id,user_id,label,address_line1,city,state,latitude,longitude,instructions')\n    .eq('user_id', userId).is('business_id', null).eq('label', WORK_BASE_LABEL)\n    .order('created_at', { ascending: false }).limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "is",
+            "eq",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-042",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/addresses",
+      "resource": "addresses",
+      "action": "update",
+      "title": "update addresses",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/location/workBase.ts",
+          "line": 53,
+          "expression": "client.from('addresses').update(values).eq('id', existing.id).eq('user_id', userId).is('business_id', null)\n      .select('id,user_id,label,address_line1,city,state,latitude,longitude,instructions').single()",
+          "chain": [
+            "update",
+            "eq",
+            "eq",
+            "is",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-043",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/admin_memberships",
+      "resource": "admin_memberships",
+      "action": "select",
+      "title": "select admin_memberships",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/lib/supabase.ts",
+          "line": 25,
+          "expression": "db.from(\"admin_memberships\").select(\"role\").eq(\"user_id\", user.id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-044",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/call_sessions",
+      "resource": "call_sessions",
+      "action": "select",
+      "title": "select call_sessions",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/calls/IncomingCalls.tsx",
+          "line": 26,
+          "expression": "db.from('call_sessions').select('id,kind,created_at,task_id').eq('status', 'ringing').neq('caller_id', owner).is('ended_at', null).gt('created_at', new Date(Date.now() - 60000).toISOString()).order('created_at', { ascending: false }).limit(5)",
+          "chain": [
+            "select",
+            "eq",
+            "neq",
+            "is",
+            "gt",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/calls/signaling.ts",
+          "line": 30,
+          "expression": "requireSupabase().from('call_sessions')\n    .select('id,task_id,customer_id,hero_id,caller_id,kind,status,created_at,answered_at,ended_at')\n    .eq('id', callId).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/calls/signaling.ts",
+          "line": 38,
+          "expression": "requireSupabase().from('call_sessions')\n    .select('id,task_id,customer_id,hero_id,caller_id,kind,status,created_at,answered_at,ended_at')\n    .eq('task_id', taskId).is('ended_at', null)\n    .order('created_at', { ascending: false }).limit(5)",
+          "chain": [
+            "select",
+            "eq",
+            "is",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-045",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/call_signals",
+      "resource": "call_signals",
+      "action": "insert",
+      "title": "insert call_signals",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/calls/signaling.ts",
+          "line": 69,
+          "expression": "requireSupabase().from('call_signals').insert({\n    call_id: call.id, sender_id: senderId, recipient_id: recipientId, kind, payload,\n  })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-046",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/call_signals",
+      "resource": "call_signals",
+      "action": "select",
+      "title": "select call_signals",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/calls/signaling.ts",
+          "line": 76,
+          "expression": "requireSupabase().from('call_signals')\n    .select('id,call_id,sender_id,recipient_id,kind,payload,created_at')\n    .eq('call_id', callId).eq('recipient_id', recipientId)\n    .order('id', { ascending: true }).limit(200)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-047",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/categories",
+      "resource": "categories",
+      "action": "select",
+      "title": "select categories",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/live.tsx",
+          "line": 146,
+          "expression": "requireSupabase().from('categories').select('id,slug,name,description').eq('is_active', true).order('sort_order')",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-048",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/connection_calls",
+      "resource": "connection_calls",
+      "action": "select",
+      "title": "select connection_calls",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/calls/connectionSignaling.ts",
+          "line": 5,
+          "expression": "requireSupabase().from('connection_calls').select(columns).eq('id', id).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/calls/connectionSignaling.ts",
+          "line": 10,
+          "expression": "requireSupabase().from('connection_calls').select(columns).eq('status', 'ringing').neq('caller_id', owner).gt('created_at', new Date(Date.now() - 60000).toISOString())",
+          "chain": [
+            "select",
+            "eq",
+            "neq",
+            "gt"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-049",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/connection_calls",
+      "resource": "connection_calls",
+      "action": "update",
+      "title": "update connection_calls",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/calls/connectionSignaling.ts",
+          "line": 24,
+          "expression": "requireSupabase().from('connection_calls').update({ status: 'active', answer_session: session }).eq('id', id).eq('status', 'ringing').select('id')",
+          "chain": [
+            "update",
+            "eq",
+            "eq",
+            "select"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/calls/connectionSignaling.ts",
+          "line": 29,
+          "expression": "requireSupabase().from('connection_calls').update({ status: decline ? 'declined' : 'ended' }).eq('id', id).in('status', ['ringing', 'active'])",
+          "chain": [
+            "update",
+            "eq",
+            "in"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-050",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/conversations",
+      "resource": "conversations",
+      "action": "select",
+      "title": "select conversations",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 92,
+          "expression": "client.from(\"conversations\").select(\"id\").eq(\"task_id\", id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 40,
+          "expression": "client.from('conversations').select('id,task_id,closed_at')",
+          "chain": [
+            "select"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/inbox.ts",
+          "line": 20,
+          "expression": "db.from('conversations').select('id,task_id,created_at,closed_at,messages(body,kind,created_at)')\n      .is('messages.deleted_at', null).order('created_at', { referencedTable: 'messages', ascending: false }).limit(1, { referencedTable: 'messages' }).order('created_at', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "is",
+            "order",
+            "limit",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-051",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/direct_messages",
+      "resource": "direct_messages",
+      "action": "insert",
+      "title": "insert direct_messages",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 59,
+          "expression": "db.from('direct_messages').insert({ id: input.id, connection_id: input.connectionId, sender_id: input.owner,\n    client_message_id: input.id, body, kind: input.attachment?.kind || 'text', attachment_path, attachment_mime: input.attachment?.mime || null })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-052",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/direct_messages",
+      "resource": "direct_messages",
+      "action": "select",
+      "title": "select direct_messages",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 15,
+          "expression": "requireSupabase().from('direct_messages')\n    .select('id,connection_id,sender_id,body,kind,attachment_path,attachment_mime,created_at')\n    .eq('connection_id', connectionId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 62,
+          "expression": "db.from('direct_messages').select('body,kind,attachment_path,attachment_mime').eq('connection_id', input.connectionId).eq('sender_id', input.owner).eq('client_message_id', input.id).single()",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "eq",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-053",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/hero_connections",
+      "resource": "hero_connections",
+      "action": "insert",
+      "title": "insert hero_connections",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 54,
+          "expression": "client.from('hero_connections').insert({ customer_id: me.id, hero_id: heroId, requested_by: me.id, status: 'pending' })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-054",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/hero_connections",
+      "resource": "hero_connections",
+      "action": "select",
+      "title": "select hero_connections",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/chat/inbox.ts",
+          "line": 17,
+          "expression": "db.from('hero_connections').select('id,customer_id,hero_id,status,created_at,direct_messages(body,kind,created_at)')\n      .eq(role === 'hero' ? 'hero_id' : 'customer_id', me.id).in('status', ['pending', 'accepted'])\n      .order('created_at', { referencedTable: 'direct_messages', ascending: false }).limit(1, { referencedTable: 'direct_messages' }).order('created_at', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "eq",
+            "in",
+            "order",
+            "limit",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 30,
+          "expression": "client.from('hero_connections').select('id,customer_id,hero_id,requested_by,status,created_at,updated_at').eq(role === 'hero' ? 'hero_id' : 'customer_id', me.id).order('updated_at', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 76,
+          "expression": "client.from('hero_connections').select('id,customer_id,hero_id,requested_by,status,created_at,updated_at').eq('id', connectionId).eq(role === 'hero' ? 'hero_id' : 'customer_id', me.id).limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-055",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/hero_connections",
+      "resource": "hero_connections",
+      "action": "update",
+      "title": "update hero_connections",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/cancel.ts",
+          "line": 7,
+          "expression": "requireSupabase().from('hero_connections').update({ status: 'declined' })\n    .eq('id', connection.id).eq('customer_id', me.id).eq('status', 'pending').select('id')",
+          "chain": [
+            "update",
+            "eq",
+            "eq",
+            "eq",
+            "select"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 60,
+          "expression": "requireSupabase().from('hero_connections').update({ status }).eq('id', connectionId).eq('hero_id', me.id).eq('status', 'pending').select('id')",
+          "chain": [
+            "update",
+            "eq",
+            "eq",
+            "eq",
+            "select"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 67,
+          "expression": "requireSupabase().from('hero_connections').update({ status: 'blocked' })\n    .eq('id', connectionId).eq(role === 'hero' ? 'hero_id' : 'customer_id', me.id).eq('status', 'accepted').select('id')",
+          "chain": [
+            "update",
+            "eq",
+            "eq",
+            "eq",
+            "select"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-056",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/hero_locations",
+      "resource": "hero_locations",
+      "action": "insert",
+      "title": "insert hero_locations",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/screens/LiveTasks.tsx",
+          "line": 213,
+          "expression": "requireSupabase().from('hero_locations').insert({ hero_id: liveHeroId, task_id: liveTaskId, latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy_m: position.coords.accuracy, recorded_at: new Date(position.timestamp).toISOString() })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-057",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/hero_locations",
+      "resource": "hero_locations",
+      "action": "select",
+      "title": "select hero_locations",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 73,
+          "expression": "client\n              .from(\"hero_locations\")\n              .select(\"latitude,longitude,recorded_at\")\n              .eq(\"task_id\", id)\n              .order(\"recorded_at\", { ascending: false })\n              .limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-058",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/hero_profiles",
+      "resource": "hero_profiles",
+      "action": "select",
+      "title": "select hero_profiles",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/quotes.tsx",
+          "line": 33,
+          "expression": "client.from('hero_profiles').select('user_id,verification_badge,rating_average,rating_count,completed_tasks,bio').in('user_id', heroIds)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/onboarding/complete-profile.tsx",
+          "line": 36,
+          "expression": "requireSupabase().from('hero_profiles').select('bio,service_radius_m').eq('user_id', owner).single().then(result => {\n      if (!alive) return;\n      if (result.error || !result.data) setLoadError('Unable to load work preferences. Please retry.');\n      else { setBio(result.data.bio ?? ''); setRadius(String(result.data.service_radius_m / 1000)); setLoadError(''); }\n      setLoading(false);\n    })",
+          "chain": [
+            "select",
+            "eq",
+            "single",
+            "then"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 64,
+          "expression": "client.from('hero_profiles').select('bio,verification_badge,rating_average,rating_count,completed_tasks').eq('user_id', task.assigned_hero_id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 40,
+          "expression": "client.from('hero_profiles').select('user_id,bio,rating_average,rating_count,completed_tasks,kyc_status').order('completed_tasks', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 51,
+          "expression": "client.from('hero_profiles').select('user_id,bio,rating_average,rating_count,completed_tasks,kyc_status').eq('user_id', heroId).limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 64,
+          "expression": "client.from('hero_profiles').select('user_id,bio,is_online,kyc_status,rating_average,rating_count,completed_tasks,service_radius_m,max_task_distance_m').eq('user_id', id).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 27,
+          "expression": "requireSupabase().from('hero_profiles').select('bio').eq('user_id', userId).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-059",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/hero_profiles",
+      "resource": "hero_profiles",
+      "action": "update",
+      "title": "update hero_profiles",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 74,
+          "expression": "requireSupabase().from('hero_profiles').update({ is_online: value }).eq('user_id', profile.id).select('user_id').single()",
+          "chain": [
+            "update",
+            "eq",
+            "select",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 79,
+          "expression": "requireSupabase().from('hero_profiles').update(values).eq('user_id', profile.id).select('user_id').single()",
+          "chain": [
+            "update",
+            "eq",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-060",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/home_content",
+      "resource": "home_content",
+      "action": "insert",
+      "title": "insert home_content",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/content-studio.tsx",
+          "line": 202,
+          "expression": "getSupabase().from(\"home_content\").insert({ ...payload, audience, kind, created_by: admin.id }).select(\"id\").single()",
+          "chain": [
+            "insert",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-061",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/home_content",
+      "resource": "home_content",
+      "action": "select",
+      "title": "select home_content",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/content-studio.tsx",
+          "line": 258,
+          "expression": "getSupabase().from(\"home_content\").select(\"*\").order(\"audience\").order(\"kind\").order(\"sort_order\")",
+          "chain": [
+            "select",
+            "order",
+            "order",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/content/HomeContent.tsx",
+          "line": 34,
+          "expression": "requireSupabase().from('home_content')\n        .select('id,audience,kind,headline,subtitle,body,image_path,background_hex,cta_label,cta_target,sort_order')\n        .eq('audience', audience).eq('is_published', true).order('sort_order').order('id').limit(20)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "order",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-062",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/home_content",
+      "resource": "home_content",
+      "action": "update",
+      "title": "update home_content",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/content-studio.tsx",
+          "line": 201,
+          "expression": "getSupabase().from(\"home_content\").update(payload).eq(\"id\", initial.id).select(\"id\").single()",
+          "chain": [
+            "update",
+            "eq",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-063",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/messages",
+      "resource": "messages",
+      "action": "insert",
+      "title": "insert messages",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 85,
+          "expression": "client.from('messages').insert({ conversation_id: input.conversationId, sender_id: owner, kind, body: body || null, attachment_path, client_message_id: input.id })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-064",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/messages",
+      "resource": "messages",
+      "action": "select",
+      "title": "select messages",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 50,
+          "expression": "client.from('messages').select('id,sender_id,kind,body,attachment_path,created_at').eq('conversation_id', current.id).is('deleted_at', null).order('created_at', { ascending: false }).limit(200)",
+          "chain": [
+            "select",
+            "eq",
+            "is",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 79,
+          "expression": "client.from('messages').select('id,sender_id,body,kind').eq('conversation_id', input.conversationId).eq('client_message_id', input.id)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-065",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/notifications",
+      "resource": "notifications",
+      "action": "select",
+      "title": "select notifications",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/ops/notifications.ts",
+          "line": 14,
+          "expression": "requireSupabase().from('notifications')\n    .select('id,title,body,data,created_at,read_at')\n    .eq('user_id', userId)\n    .eq('channel', 'in_app')\n    .order('created_at', { ascending: false })\n    .limit(30)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/notifications/NotificationPanel.tsx",
+          "line": 23,
+          "expression": "requireSupabase().from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', id).eq('channel', 'in_app').is('read_at', null)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "is"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/notifications/NotificationPanel.tsx",
+          "line": 32,
+          "expression": "requireSupabase().from('notifications').select('id,title,body,data,created_at,read_at').eq('user_id', id).eq('channel', 'in_app').order('created_at', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-066",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/notifications",
+      "resource": "notifications",
+      "action": "update",
+      "title": "update notifications",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/ops/notifications.ts",
+          "line": 24,
+          "expression": "requireSupabase().from('notifications')\n    .update({ read_at: new Date().toISOString() })\n    .eq('user_id', userId)\n    .eq('id', id)\n    .is('read_at', null)",
+          "chain": [
+            "update",
+            "eq",
+            "eq",
+            "is"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/notifications/NotificationPanel.tsx",
+          "line": 38,
+          "expression": "requireSupabase().from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', id).eq('id', notice.id)",
+          "chain": [
+            "update",
+            "eq",
+            "eq"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-067",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/offline_payment_claims",
+      "resource": "offline_payment_claims",
+      "action": "select",
+      "title": "select offline_payment_claims",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 66,
+          "expression": "getSupabase().from(\"offline_payment_claims\").select(\"*\").in(\"task_id\", taskIds).order(\"submitted_at\", { ascending: false })",
+          "chain": [
+            "select",
+            "in",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-068",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/offline_payment_settings",
+      "resource": "offline_payment_settings",
+      "action": "select",
+      "title": "select offline_payment_settings",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 59,
+          "expression": "getSupabase().from(\"offline_payment_settings\").select(\"is_active,instructions,payment_link,upi_vpa,upi_payee,upi_qr_path,version,updated_at\").eq(\"id\", 1).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 32,
+          "expression": "requireSupabase().from('offline_payment_settings')\n        .select('is_active,instructions,payment_link,upi_vpa,upi_payee,upi_qr_path').eq('id', 1).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/payment.ts",
+          "line": 88,
+          "expression": "client.from('offline_payment_settings')\n    .select('is_active,instructions,payment_link,upi_vpa,upi_payee,upi_qr_path').eq('id', 1).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-069",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/payments",
+      "resource": "payments",
+      "action": "select",
+      "title": "select payments",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 67,
+          "expression": "getSupabase().from(\"payments\").select(\"id,task_id,status,provider,provider_reference,amount_paise,captured_paise,provider_payload,captured_at,created_at\")\n            .in(\"task_id\", taskIds).eq(\"status\", \"captured\")",
+          "chain": [
+            "select",
+            "in",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/payment.ts",
+          "line": 71,
+          "expression": "requireSupabase().from('payments')\n    .select('id,task_id,kind,status,amount_paise,captured_paise,refunded_paise,currency,captured_at')\n    .in('task_id', taskIds).eq('payer_id', await userId()).order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "in",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 87,
+          "expression": "client.from('payments').select('id,task_id,status,amount_paise,captured_paise,refunded_paise,created_at').in('task_id', onlineIds).eq('kind', 'task_charge').order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "in",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 98,
+          "expression": "client.from('payments').select('id,status,amount_paise,captured_paise,refunded_paise,created_at').eq('task_id', id).eq('kind', 'task_charge').order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-070",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/payouts",
+      "resource": "payouts",
+      "action": "select",
+      "title": "select payouts",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 169,
+          "expression": "client.from('payouts').select('id,wallet_id,amount_paise,status,requested_at,processed_at').eq('hero_id', id).order('requested_at', { ascending: false }).limit(50)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-071",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/profiles",
+      "resource": "profiles",
+      "action": "select",
+      "title": "select profiles",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/firebase/session/route.ts",
+          "line": 83,
+          "expression": "admin.from('profiles').select('id,role,status,deleted_at').eq('id', userId).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/admin/lib/supabase.ts",
+          "line": 26,
+          "expression": "db.from(\"profiles\").select(\"full_name,status\").eq(\"id\", user.id).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/home.tsx",
+          "line": 17,
+          "expression": "requireSupabase().from('profiles').select('full_name').eq('id', id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/quotes.tsx",
+          "line": 32,
+          "expression": "client.from('profiles').select('id,full_name').in('id', heroIds)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 84,
+          "expression": "client\n                  .from(\"profiles\")\n                  .select(\"full_name\")\n                  .eq(\"id\", task.assigned_hero_id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/account.tsx",
+          "line": 53,
+          "expression": "client.from('profiles').select(profileColumns).eq('id', auth.user.id).is('deleted_at', null).single()",
+          "chain": [
+            "select",
+            "eq",
+            "is",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/hero/business.tsx",
+          "line": 29,
+          "expression": "requireSupabase().from('profiles').select('role,status').eq('id', identity.data.user.id).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/analytics/data.ts",
+          "line": 10,
+          "expression": "client.from('profiles').select('role').eq('id', userId).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/calls/IncomingCalls.tsx",
+          "line": 30,
+          "expression": "db.from('profiles').select('id,full_name,avatar_path').in('id', direct.map(call => call.caller_id))",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 21,
+          "expression": "client.from('profiles').select('role,status').eq('id', data.user.id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 63,
+          "expression": "client.from('profiles').select('full_name').eq('id', task.assigned_hero_id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/inbox.ts",
+          "line": 27,
+          "expression": "db.from('profiles').select('id,full_name,avatar_path').in('id', ids)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 21,
+          "expression": "client.from('profiles').select('id,full_name,role,status,avatar_path').eq('id', data.user.id).limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 32,
+          "expression": "client.from('profiles').select('id,full_name,role,status,avatar_path').in('id', ids)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 42,
+          "expression": "client.from('profiles').select('id,full_name,role,status,avatar_path').in('id', heroes.map(hero => hero.user_id)).eq('role', 'hero').eq('status', 'active')",
+          "chain": [
+            "select",
+            "in",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 52,
+          "expression": "client.from('profiles').select('id,full_name,role,status,avatar_path').eq('id', heroId).eq('role', 'hero').eq('status', 'active').limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "eq",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 79,
+          "expression": "client.from('profiles').select('id,full_name,role,status,avatar_path').eq('id', partnerId).limit(1)",
+          "chain": [
+            "select",
+            "eq",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 63,
+          "expression": "client.from('profiles').select('id,full_name,phone,role,status,created_at,avatar_path').eq('id', id).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/profile/photoStorage.ts",
+          "line": 24,
+          "expression": "db.from('profiles').select('avatar_path').eq('id', owner).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 18,
+          "expression": "requireSupabase().from('profiles')\n    .select('id,full_name,phone,role,status,avatar_path').eq('id', userId).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-072",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "PATCH",
+      "endpoint": "/rest/v1/profiles",
+      "resource": "profiles",
+      "action": "update",
+      "title": "update profiles",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/firebase/session/route.ts",
+          "line": 89,
+          "expression": "admin.from('profiles').update({ phone: login.phone }).eq('id', userId)",
+          "chain": [
+            "update",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/account.tsx",
+          "line": 98,
+          "expression": "client.from('profiles').update(updates).eq('id', profile.id).is('deleted_at', null).select(profileColumns).single()",
+          "chain": [
+            "update",
+            "eq",
+            "is",
+            "select",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/onboarding/complete-profile.tsx",
+          "line": 58,
+          "expression": "client.from('profiles').update(details).eq('id', profile.id).is('deleted_at', null).select('id').single()",
+          "chain": [
+            "update",
+            "eq",
+            "is",
+            "select",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/profile/photoStorage.ts",
+          "line": 28,
+          "expression": "db.from('profiles').update({ avatar_path: path }).eq('id', owner).select('id').single()",
+          "chain": [
+            "update",
+            "eq",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-073",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/quote_media",
+      "resource": "quote_media",
+      "action": "insert",
+      "title": "insert quote_media",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/quoteMedia/index.tsx",
+          "line": 81,
+          "expression": "client.from('quote_media').insert({ id: mediaId, quote_id: quoteId, uploaded_by: uploadedBy, storage_path: path, mime_type: mime, size_bytes: bytes.byteLength })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-074",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/quote_media",
+      "resource": "quote_media",
+      "action": "select",
+      "title": "select quote_media",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/quoteMedia/index.tsx",
+          "line": 46,
+          "expression": "requireSupabase().from('quote_media').select('id,quote_id,storage_path,mime_type,size_bytes').in('quote_id', quoteIds)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/quoteMedia/index.tsx",
+          "line": 68,
+          "expression": "client.from('quote_media').select('id,quote_id,uploaded_by,storage_path,mime_type,size_bytes').eq('quote_id', quoteId).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/quoteMedia/index.tsx",
+          "line": 84,
+          "expression": "client.from('quote_media').select('id,storage_path,uploaded_by,mime_type,size_bytes').eq('quote_id', quoteId).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-075",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/service_provider_profiles",
+      "resource": "service_provider_profiles",
+      "action": "insert",
+      "title": "insert service_provider_profiles",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/hero/business.tsx",
+          "line": 40,
+          "expression": "requireSupabase().from('service_provider_profiles').insert({ owner_id: identity.data.user.id, category_id: selected, business_name: name.trim(), short_description: description.trim(), details: { description: details.trim() }, starting_price_paise: amount === null ? null : Math.round(amount * 100), service_areas: areas.split(',').map(s => s.trim()).filter(Boolean), languages: languages.split(',').map(s => s.trim()).filter(Boolean), review_status: 'submitted', submitted_at: new Date().toISOString() }).select('id')",
+          "chain": [
+            "insert",
+            "select"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-076",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/service_provider_profiles",
+      "resource": "service_provider_profiles",
+      "action": "select",
+      "title": "select service_provider_profiles",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/hero/business.tsx",
+          "line": 24,
+          "expression": "requireSupabase().from('service_provider_profiles').select('id,business_name,review_status,review_notes').eq('owner_id', await userId()).order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/providers.ts",
+          "line": 19,
+          "expression": "requireSupabase().from('service_provider_profiles').select('id,category_id,business_name,short_description,starting_price_paise,service_areas,provider_catalog_items(id,title,description,price_paise,review_status)').eq('review_status', 'approved').order('published_at', { ascending: false })",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-077",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/support_tickets",
+      "resource": "support_tickets",
+      "action": "insert",
+      "title": "insert support_tickets",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/support.tsx",
+          "line": 30,
+          "expression": "requireSupabase().from('support_tickets').insert({ requester_id: await userId(), task_id: linked?.id || null, category: category.toLowerCase(), subject: subject.trim(), description: description.trim(), priority: category === 'Safety' ? 1 : 2 }).select('id')",
+          "chain": [
+            "insert",
+            "select"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 157,
+          "expression": "requireSupabase().from('support_tickets').insert({ requester_id: id, category, subject, description, ...(taskId ? { task_id: taskId } : {}) }).select('id').single()",
+          "chain": [
+            "insert",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-078",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/support_tickets",
+      "resource": "support_tickets",
+      "action": "select",
+      "title": "select support_tickets",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 243,
+          "expression": "getSupabase().from(\"support_tickets\")\n          .select(\"id,description,created_at\").eq(\"requester_id\", heroId).eq(\"category\", \"kyc\")\n          .order(\"created_at\", { ascending: false }).limit(30)",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/support.tsx",
+          "line": 20,
+          "expression": "requireSupabase().from('support_tickets').select('id,subject,description,status,created_at').eq('requester_id', await userId()).order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 151,
+          "expression": "requireSupabase().from('support_tickets').select('id,subject,description,status,category,created_at').eq('requester_id', id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-079",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_checklist_items",
+      "resource": "task_checklist_items",
+      "action": "select",
+      "title": "select task_checklist_items",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/screens/LiveAccount.tsx",
+          "line": 113,
+          "expression": "client.from('task_checklist_items').select('id,title,is_required,completed_at,proof_required,proof_kind').eq('task_id', taskId).order('sequence_no')",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-080",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_events",
+      "resource": "task_events",
+      "action": "select",
+      "title": "select task_events",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 62,
+          "expression": "client\n              .from(\"task_events\")\n              .select(\"id,event_type,to_status,occurred_at\")\n              .eq(\"task_id\", id)\n              .order(\"occurred_at\")",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-081",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_hero_work_notes",
+      "resource": "task_hero_work_notes",
+      "action": "select",
+      "title": "select task_hero_work_notes",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/hero-work-notes.tsx",
+          "line": 19,
+          "expression": "getSupabase().from(\"task_hero_work_notes\")\n          .select(\"body,updated_at\").eq(\"task_id\", taskId).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/work-notes/service.ts",
+          "line": 5,
+          "expression": "requireSupabase().from('task_hero_work_notes')\n    .select('task_id,body,updated_by,updated_at,version').eq('task_id', taskId).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-082",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/task_media",
+      "resource": "task_media",
+      "action": "insert",
+      "title": "insert task_media",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/taskMedia.ts",
+          "line": 169,
+          "expression": "client.from('task_media').insert({ id: media.id, task_id: taskId, uploaded_by: draft.owner, kind: media.kind, storage_path: path, mime_type: media.mimeType, size_bytes: media.sizeBytes })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-083",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_media",
+      "resource": "task_media",
+      "action": "select",
+      "title": "select task_media",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/task-brief.tsx",
+          "line": 42,
+          "expression": "db.from(\"task_media\").select(\"id,kind,storage_path,mime_type\").eq(\"task_id\", taskId).order(\"created_at\")",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/taskMedia.ts",
+          "line": 145,
+          "expression": "client.from('task_media').select('id').eq('id', media.id).eq('task_id', taskId).eq('uploaded_by', draft.owner).maybeSingle()",
+          "chain": [
+            "select",
+            "eq",
+            "eq",
+            "eq",
+            "maybeSingle"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/TaskMediaCard.tsx",
+          "line": 12,
+          "expression": "requireSupabase().from('task_media').select('id,storage_path').eq('task_id', taskId)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/quoteMedia/index.tsx",
+          "line": 36,
+          "expression": "requireSupabase().from('task_media').select('id,task_id,kind,storage_path,mime_type,size_bytes').eq('task_id', taskId).order('created_at')",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-084",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/task_proofs",
+      "resource": "task_proofs",
+      "action": "insert",
+      "title": "insert task_proofs",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/hero/screens/LiveAccount.tsx",
+          "line": 129,
+          "expression": "requireSupabase().from('task_proofs').insert({ id: proofId.current, task_id: taskId, submitted_by: state.data!.profile.id, kind, storage_path: document.path, note: note.trim() || null, captured_at: document.uploaded_at, metadata: { ...document, source: 'photo_library', timestamp_kind: 'upload_time' } })",
+          "chain": [
+            "insert"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-085",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_proofs",
+      "resource": "task_proofs",
+      "action": "select",
+      "title": "select task_proofs",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 99,
+          "expression": "client\n              .from(\"task_proofs\")\n              .select(\"id,kind,note,storage_path\")\n              .eq(\"task_id\", id)\n              .order(\"created_at\")",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/screens/LiveAccount.tsx",
+          "line": 112,
+          "expression": "client.from('task_proofs').select('id,kind,note,storage_path,submitted_by,created_at').eq('task_id', taskId).order('created_at')",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-086",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/task_quotes",
+      "resource": "task_quotes",
+      "action": "insert",
+      "title": "insert task_quotes",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/hero/quote.tsx",
+          "line": 71,
+          "expression": "requireSupabase().from('task_quotes').insert({ task_id: taskId, hero_id: currentHeroId, status: 'pending', amount_paise: paise, eta_minutes: etaMinutes, duration_minutes: durationMinutes, message: message.trim() || null, expires_at: new Date(expiresAt).toISOString() }).select('id').single()",
+          "chain": [
+            "insert",
+            "select",
+            "single"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-087",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_quotes",
+      "resource": "task_quotes",
+      "action": "select",
+      "title": "select task_quotes",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/quotes.tsx",
+          "line": 28,
+          "expression": "client.from('task_quotes').select('id,task_id,hero_id,status,amount_paise,eta_minutes,duration_minutes,message,expires_at,created_at').eq('task_id', task.id).order('amount_paise')",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 107,
+          "expression": "client\n                  .from(\"task_quotes\")\n                  .select(\"id\")\n                  .eq(\"task_id\", id)\n                  .eq(\"status\", \"pending\")",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/hero/quote.tsx",
+          "line": 33,
+          "expression": "client.from('task_quotes').select('id,amount_paise,eta_minutes,duration_minutes,message,status,expires_at').eq('task_id', taskId).eq('hero_id', heroId)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-088",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/task_stops",
+      "resource": "task_stops",
+      "action": "insert",
+      "title": "insert task_stops",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 119,
+          "expression": "client.from('task_stops').insert(stop).select('id')",
+          "chain": [
+            "insert",
+            "select"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-089",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/task_stops",
+      "resource": "task_stops",
+      "action": "select",
+      "title": "select task_stops",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/mappls-admin-map.tsx",
+          "line": 40,
+          "expression": "getSupabase().from(\"task_stops\")\n          .select(\"id,sequence_no,kind,address_snapshot,latitude,longitude\")\n          .eq(\"task_id\", taskId).order(\"sequence_no\")",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 116,
+          "expression": "client.from('task_stops').select('sequence_no').eq('task_id', task.id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 123,
+          "expression": "client.from('task_stops').select('sequence_no').eq('task_id', task.id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 96,
+          "expression": "client.from('task_stops').select('*').eq('task_id', id).order('sequence_no')",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-090",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "POST",
+      "endpoint": "/rest/v1/tasks",
+      "resource": "tasks",
+      "action": "insert",
+      "title": "insert tasks",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Feature-specific JSON values plus the source filters. A permitted direct write is not a substitute for a workflow RPC.",
+      "response": "SDK data/error. Returned rows depend on .select() and cardinality preferences; a bare mutation does not promise a complete resource.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 83,
+          "expression": "client.from('tasks').insert({ customer_id: owner, category_id: draft.categoryId, title: draft.title, description: draft.description, ...(requirements ? { instructions: serializeHelperRequirements(requirements, draft.instructions), estimated_duration_minutes: durationMinutes } : draft.instructions !== undefined ? { instructions: draft.instructions } : {}), customer_budget_paise: draft.budgetPaise, ...(adminReview ? { pricing_status: 'collecting' } : {}), booking_mode: adminReview ? 'instant' : draft.bookingMode, timing: draft.timing, scheduled_for: draft.scheduledFor, payment_method: paymentMethod, status: 'draft', idempotency_key: draft.key }).select('*')",
+          "chain": [
+            "insert",
+            "select"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-091",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/tasks",
+      "resource": "tasks",
+      "action": "select",
+      "title": "select tasks",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 288,
+          "expression": "getSupabase().from(\"tasks\").select(\"id,task_number,title,status,approval_status,approval_requested_at,pricing_status,customer_budget_paise,created_at\").order(\"created_at\", { ascending: false }).limit(6)",
+          "chain": [
+            "select",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 60,
+          "expression": "getSupabase().from(\"tasks\").select(\"id,task_number,title,customer_budget_paise,payment_method,status,created_at\").eq(\"payment_method\", \"online\").order(\"created_at\", { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/admin/lib/task-pricing.ts",
+          "line": 31,
+          "expression": "getSupabase().from(\"tasks\")\n    .select(\"id,status,pricing_status,approval_status,approval_requested_at,version,expires_at,customer_budget_paise,customer_id,payment_method,task_pricing_entries(id,actor_id,kind,message,amount_paise,created_at)\")\n    .eq(\"id\", taskId)\n    .order(\"id\", { referencedTable: \"task_pricing_entries\", ascending: false }).single()",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/quotes.tsx",
+          "line": 25,
+          "expression": "client.from('tasks').select('id,title,task_number,status,booking_mode,assigned_hero_id').eq('id', taskId).eq('customer_id', owner)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 45,
+          "expression": "client\n          .from(\"tasks\")\n          .select(\"*,task_stops(*),task_pricing_entries(id,kind,actor_id,message,amount_paise)\")\n          .order(\"id\", { referencedTable: \"task_pricing_entries\", ascending: false })\n          .eq(\"id\", id)\n          .eq(\"customer_id\", await userId())",
+          "chain": [
+            "select",
+            "order",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/app/hero/quote.tsx",
+          "line": 32,
+          "expression": "client.from('tasks').select('id,title,description,task_number,booking_mode,status,assigned_hero_id,customer_budget_paise,estimated_duration_minutes,expires_at').eq('id', taskId).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/analytics/data.ts",
+          "line": 19,
+          "expression": "client.from('tasks')\n      .select('id,created_at,status,expires_at,categories(name)')\n      .eq(role === 'hero' ? 'assigned_hero_id' : 'customer_id', userId)\n      .gte('created_at', start.toISOString()).lt('created_at', end.toISOString())\n      .order('created_at', { ascending: false }).order('id', { ascending: false })\n      .range(offset, offset + pageSize - 1)",
+          "chain": [
+            "select",
+            "eq",
+            "gte",
+            "lt",
+            "order",
+            "order",
+            "range"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/calls/CallScreen.tsx",
+          "line": 187,
+          "expression": "requireSupabase().from('tasks').select('title').eq('id', effectiveTask).maybeSingle().then(({ data }) => {\n      if (active && typeof data?.title === 'string') setTaskLabel(data.title);\n    })",
+          "chain": [
+            "select",
+            "eq",
+            "maybeSingle",
+            "then"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 43,
+          "expression": "client.from('tasks').select('id,title,task_number,customer_id,assigned_hero_id,status').in('id', conversations.map(item => item.task_id)).eq(role === 'customer' ? 'customer_id' : 'assigned_hero_id', owner)",
+          "chain": [
+            "select",
+            "in",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/chat/inbox.ts",
+          "line": 28,
+          "expression": "db.from('tasks').select('id,title,task_number').in('id', conversations.map(row => row.task_id)).eq(role === 'hero' ? 'assigned_hero_id' : 'customer_id', me.id)",
+          "chain": [
+            "select",
+            "in",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 78,
+          "expression": "client.from('tasks').select('*').eq('customer_id', owner).eq('idempotency_key', draft.key)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 87,
+          "expression": "client.from('tasks').select('*').eq('customer_id', owner).eq('idempotency_key', draft.key)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 133,
+          "expression": "client.from('tasks').select('*').eq('id', task.id).eq('customer_id', owner)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/draft.ts",
+          "line": 144,
+          "expression": "client.from('tasks').select('*').eq('id', task.id).eq('customer_id', owner)",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/live.tsx",
+          "line": 147,
+          "expression": "requireSupabase().from('tasks').select('*,task_stops(*)').eq('customer_id', await userId()).order('created_at', { ascending: false })",
+          "chain": [
+            "select",
+            "eq",
+            "order"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/customer/payment.ts",
+          "line": 78,
+          "expression": "client.from('tasks')\n    .select('id,task_number,title,status,payment_method,customer_budget_paise')\n    .eq('customer_id', await userId()).neq('status', 'draft')",
+          "chain": [
+            "select",
+            "eq",
+            "neq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 84,
+          "expression": "client.from('tasks').select(taskSelect).eq('assigned_hero_id', id).order('created_at', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "eq",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 93,
+          "expression": "client.from('tasks').select(taskPreviewSelect).eq('id', id).single()",
+          "chain": [
+            "select",
+            "eq",
+            "single"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 127,
+          "expression": "client.from('tasks').select(taskPreviewSelect).in('status', ['requested', 'finding_hero']).eq('approval_status', 'approved').is('assigned_hero_id', null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order('created_at', { ascending: false }).limit(200)",
+          "chain": [
+            "select",
+            "in",
+            "eq",
+            "is",
+            "or",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/lib/taskService.ts",
+          "line": 15,
+          "expression": "supabase.from('tasks').select('id,task_number,category_id,title,status,scheduled_for,customer_budget_paise,created_at').order('created_at', { ascending: false }).limit(20)",
+          "chain": [
+            "select",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-092",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/wallet_balances",
+      "resource": "wallet_balances",
+      "action": "select",
+      "title": "select wallet_balances",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/wallet.tsx",
+          "line": 23,
+          "expression": "client.from('wallet_balances').select('bucket,balance_paise').in('wallet_id', ids)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 167,
+          "expression": "client.from('wallet_balances').select('*').in('wallet_id', ids)",
+          "chain": [
+            "select",
+            "in"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-093",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/wallet_ledger",
+      "resource": "wallet_ledger",
+      "action": "select",
+      "title": "select wallet_ledger",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/wallet.tsx",
+          "line": 24,
+          "expression": "client.from('wallet_ledger').select('id,bucket,direction,reason,amount_paise,description,created_at').in('wallet_id', ids).order('created_at', { ascending: false }).limit(50)",
+          "chain": [
+            "select",
+            "in",
+            "order",
+            "limit"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 168,
+          "expression": "client.from('wallet_ledger').select('*').in('wallet_id', ids).order('created_at', { ascending: false }).limit(100)",
+          "chain": [
+            "select",
+            "in",
+            "order",
+            "limit"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-094",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "postgrest",
+      "method": "GET",
+      "endpoint": "/rest/v1/wallets",
+      "resource": "wallets",
+      "action": "select",
+      "title": "select wallets",
+      "access": "Supabase user session plus publishable key. Grants, row policies, membership/participation and the actual filters govern access.",
+      "request": "Projection, filters, ordering, cardinality and pagination from the source query. Do not replace a constrained query with unbounded access.",
+      "response": "Visible rows, with SDK single/maybeSingle changing cardinality and empty-result behavior. The selected columns in source define the projection.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/wallet.tsx",
+          "line": 18,
+          "expression": "client.from('wallets')\n    .select('id,currency').eq('user_id', await userId()).eq('currency', 'INR')",
+          "chain": [
+            "select",
+            "eq",
+            "eq"
+          ]
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 163,
+          "expression": "client.from('wallets').select('id,currency').eq('user_id', id)",
+          "chain": [
+            "select",
+            "eq"
+          ]
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-095",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "GET",
+      "endpoint": "/auth/v1/user",
+      "action": "getUser",
+      "title": "Supabase Auth getUser",
+      "access": "Use the current SDK session or exact verification exchange permitted by the caller; never use service credentials in a client.",
+      "request": "Current access token; the SDK resolves the configured session unless a token is explicitly supplied.",
+      "response": "SDK data.user or an authentication error; validate active Taskro profile separately.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/firebase/session/route.ts",
+          "line": 61,
+          "expression": "client.auth.getUser(bearer)"
+        },
+        {
+          "file": "apps/admin/lib/supabase.ts",
+          "line": 21,
+          "expression": "db.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/app/account.tsx",
+          "line": 49,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/app/account.tsx",
+          "line": 81,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/app/hero/business.tsx",
+          "line": 27,
+          "expression": "requireSupabase().auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/app/onboarding/complete-profile.tsx",
+          "line": 55,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/analytics/data.ts",
+          "line": 6,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/calls/CallScreen.tsx",
+          "line": 147,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/chat/attachments.ts",
+          "line": 45,
+          "expression": "requireSupabase().auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 19,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 40,
+          "expression": "db.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/connections/data.ts",
+          "line": 18,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/customer/live.tsx",
+          "line": 69,
+          "expression": "requireSupabase().auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/hero/live.ts",
+          "line": 53,
+          "expression": "client.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/features/profile/photoStorage.ts",
+          "line": 15,
+          "expression": "db.auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 184,
+          "expression": "requireSupabase().auth.getUser()"
+        },
+        {
+          "file": "apps/mobile/src/lib/taskService.ts",
+          "line": 11,
+          "expression": "supabase.auth.getUser()"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-096",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "POST",
+      "endpoint": "/auth/v1/token?grant_type=password",
+      "action": "signInWithPassword",
+      "title": "Supabase Auth signInWithPassword",
+      "access": "Project client configuration and Auth/provider policy; no existing user session is assumed.",
+      "request": "Email and password from the intended app audience; never log or commit them.",
+      "response": "SDK user/session result or authentication error. Successful identity does not grant admin membership.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 110,
+          "expression": "getSupabase().auth.signInWithPassword({ email: normalizeEmail(email), password })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 255,
+          "expression": "client.auth.signInWithPassword({ email, password: input.password })"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-097",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "POST",
+      "endpoint": "/auth/v1/signup",
+      "action": "signUp",
+      "title": "Supabase Auth signUp",
+      "access": "Project client configuration and Auth/provider policy; no existing user session is assumed.",
+      "request": "Email, password, and implemented signup metadata/redirect options. Metadata cannot grant administrative membership.",
+      "response": "SDK user and possibly session according to project confirmation settings; do not assume a usable session is always returned.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 249,
+          "expression": "client.auth.signUp({ email, password: input.password,\n          options: { data: { full_name: name, phone, role: appRole } } })"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-098",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "POST",
+      "endpoint": "/auth/v1/logout",
+      "action": "signOut",
+      "title": "Supabase Auth signOut",
+      "access": "Use the current SDK session or exact verification exchange permitted by the caller; never use service credentials in a client.",
+      "request": "Current session and SDK scope option. Local/global scope semantics differ.",
+      "response": "SDK error/result and local session cleanup; verify navigation/cache cleanup for the app audience.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 137,
+          "expression": "getSupabase().auth.signOut()"
+        },
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 148,
+          "expression": "getSupabase().auth.signOut()"
+        },
+        {
+          "file": "apps/mobile/src/features/firebase/social.web.ts",
+          "line": 52,
+          "expression": "client.auth.signOut({ scope: 'local' })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 191,
+          "expression": "requireSupabase().auth.signOut({ scope: 'local' })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 220,
+          "expression": "client.auth.signOut({ scope: 'global' })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 221,
+          "expression": "client.auth.signOut({ scope: 'local' })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 229,
+          "expression": "requireSupabase().auth.signOut({ scope: 'local' })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 266,
+          "expression": "requireSupabase().auth.signOut({ scope: 'local' })"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-099",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "POST",
+      "endpoint": "/auth/v1/recover",
+      "action": "resetPasswordForEmail",
+      "title": "Supabase Auth resetPasswordForEmail",
+      "access": "Project client configuration and Auth/provider policy; no existing user session is assumed.",
+      "request": "Email and approved redirectTo. Redirect allowlists and mail delivery are environment requirements.",
+      "response": "SDK error/result; transport acceptance does not prove inbox delivery.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 120,
+          "expression": "getSupabase().auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 75,
+          "expression": "requireSupabase().auth.resetPasswordForEmail(email, { redirectTo: passwordResetRedirect() })"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-100",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "PUT",
+      "endpoint": "/auth/v1/user",
+      "action": "updateUser",
+      "title": "Supabase Auth updateUser",
+      "access": "Use the current SDK session or exact verification exchange permitted by the caller; never use service credentials in a client.",
+      "request": "Permitted user attributes, e.g. password in the implemented recovery flow. Requires the appropriate authenticated/recovery session.",
+      "response": "Updated Auth user or error. This is not a general profile-role update API.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 134,
+          "expression": "getSupabase().auth.updateUser({ password: newPassword })"
+        },
+        {
+          "file": "apps/mobile/src/lib/auth.ts",
+          "line": 217,
+          "expression": "client.auth.updateUser({ password })"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-101",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "auth",
+      "method": "POST",
+      "endpoint": "/auth/v1/verify",
+      "action": "verifyOtp",
+      "title": "Supabase Auth verifyOtp",
+      "access": "Use the current SDK session or exact verification exchange permitted by the caller; never use service credentials in a client.",
+      "request": "The token_hash and type used by the trusted Firebase-to-Supabase session exchange in the observed call site.",
+      "response": "SDK session/user result. This is not the six-digit task-completion RPC and does not implement a new public SMS endpoint.",
+      "evidence": [
+        {
+          "file": "apps/admin/app/api/firebase/session/route.ts",
+          "line": 105,
+          "expression": "client.auth.verifyOtp({ token_hash: link.data.properties.hashed_token, type: 'magiclink' })"
+        }
+      ],
+      "details": "../authentication.md"
+    },
+    {
+      "id": "OP-102",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "DELETE",
+      "endpoint": "/storage/v1/object/avatars",
+      "resource": "avatars",
+      "action": "remove",
+      "title": "remove avatars",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Array of authorized object paths. SDK encodes these as prefixes in the DELETE request body; do not delete unrelated files.",
+      "response": "SDK removed object information or error; maintain consistent application references and avoid destructive blind retries.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/profile/photoStorage.ts",
+          "line": 29,
+          "expression": "bucket.remove([path])"
+        },
+        {
+          "file": "apps/mobile/src/features/profile/photoStorage.ts",
+          "line": 30,
+          "expression": "bucket.remove([old.data.avatar_path])"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-103",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/avatars/{objectPath}",
+      "resource": "avatars",
+      "action": "upload",
+      "title": "upload avatars",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/profile/photoStorage.ts",
+          "line": 26,
+          "expression": "bucket.upload(path, bytes, { contentType: format.mime, upsert: false })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-104",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/campaigns/{objectPath}",
+      "resource": "campaigns",
+      "action": "upload",
+      "title": "upload campaigns",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/content-studio.tsx",
+          "line": 188,
+          "expression": "getSupabase().storage.from(\"campaigns\").upload(path, file, { contentType: file.type, upsert: false, cacheControl: \"3600\" })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-105",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/company-payment-qr/{objectPath}",
+      "resource": "company-payment-qr",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl company-payment-qr",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/payment.ts",
+          "line": 95,
+          "expression": "client.storage.from('company-payment-qr').createSignedUrl(settings.upiQrPath, 300)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-106",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "GET",
+      "endpoint": "/storage/v1/object/company-payment-qr/{objectPath}",
+      "resource": "company-payment-qr",
+      "action": "download",
+      "title": "download company-payment-qr",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path. info returns object metadata; download returns file content, not an application record.",
+      "response": "SDK Blob or error; release local object URLs when no longer needed.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 106,
+          "expression": "getSupabase().storage.from(companyQrBucket).download(form.upi_qr_path)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-107",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/company-payment-qr/{objectPath}",
+      "resource": "company-payment-qr",
+      "action": "upload",
+      "title": "upload company-payment-qr",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/admin/lib/offline-payment-qr.ts",
+          "line": 20,
+          "expression": "getSupabase().storage.from(companyQrBucket).upload(path, file, { contentType: file.type, upsert: false })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-108",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/connection-chat-media/{objectPath}",
+      "resource": "connection-chat-media",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl connection-chat-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 27,
+          "expression": "requireSupabase().storage.from(BUCKET).createSignedUrl(message.attachment_path, 300)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-109",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "GET",
+      "endpoint": "/storage/v1/object/info/connection-chat-media/{objectPath}",
+      "resource": "connection-chat-media",
+      "action": "info",
+      "title": "info connection-chat-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path. info returns object metadata; download returns file content, not an application record.",
+      "response": "SDK file metadata or error; existence/size comparison is not proof of task or message completion.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 55,
+          "expression": "bucket.info(attachment_path)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-110",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/connection-chat-media/{objectPath}",
+      "resource": "connection-chat-media",
+      "action": "upload",
+      "title": "upload connection-chat-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/connections/chat.ts",
+          "line": 53,
+          "expression": "bucket.upload(attachment_path, bytes, { contentType: file.mime, upsert: false })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-111",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/kyc/{objectPath}",
+      "resource": "kyc",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl kyc",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/admin-dashboard.tsx",
+          "line": 254,
+          "expression": "getSupabase().storage.from(\"kyc\").createSignedUrl(path, 300)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-112",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/offline-payment-proofs/{objectPath}",
+      "resource": "offline-payment-proofs",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl offline-payment-proofs",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 202,
+          "expression": "getSupabase().storage.from(proofBucket).createSignedUrl(linkedProof, 300)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-113",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/offline-payment-proofs/{objectPath}",
+      "resource": "offline-payment-proofs",
+      "action": "upload",
+      "title": "upload offline-payment-proofs",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/offline-payments.tsx",
+          "line": 164,
+          "expression": "getSupabase().storage.from(proofBucket).upload(path, file, { contentType: file.type, upsert: false })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-114",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/proofs/{objectPath}",
+      "resource": "proofs",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl proofs",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/mobile/app/(customer)/track.tsx",
+          "line": 118,
+          "expression": "client.storage\n                .from(\"proofs\")\n                .createSignedUrl(proof.storage_path, 300)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-115",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/task-chat-media/{objectPath}",
+      "resource": "task-chat-media",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl task-chat-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/chat/data.ts",
+          "line": 31,
+          "expression": "requireSupabase().storage.from(CHAT_BUCKET).createSignedUrl(message.attachment_path, 300)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-116",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "GET",
+      "endpoint": "/storage/v1/object/info/task-chat-media/{objectPath}",
+      "resource": "task-chat-media",
+      "action": "info",
+      "title": "info task-chat-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path. info returns object metadata; download returns file content, not an application record.",
+      "response": "SDK file metadata or error; existence/size comparison is not proof of task or message completion.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/chat/attachments.ts",
+          "line": 54,
+          "expression": "bucket.info(path)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-117",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/task-chat-media/{objectPath}",
+      "resource": "task-chat-media",
+      "action": "upload",
+      "title": "upload task-chat-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/chat/attachments.ts",
+          "line": 52,
+          "expression": "bucket.upload(path, bytes, { contentType: attachment.mime, upsert: false })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-118",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/sign/task-request-media/{objectPath}",
+      "resource": "task-request-media",
+      "action": "createSignedUrl",
+      "title": "createSignedUrl task-request-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path and expiresIn seconds; signed URLs are temporary bearer access and must not be persisted as identifiers.",
+      "response": "SDK signedUrl or error; handle expiration by requesting new authorized access.",
+      "evidence": [
+        {
+          "file": "apps/admin/components/task-brief.tsx",
+          "line": 45,
+          "expression": "db.storage.from(\"task-request-media\").createSignedUrl(item.storage_path, 600)"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-119",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "DELETE",
+      "endpoint": "/storage/v1/object/task-request-media",
+      "resource": "task-request-media",
+      "action": "remove",
+      "title": "remove task-request-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Array of authorized object paths. SDK encodes these as prefixes in the DELETE request body; do not delete unrelated files.",
+      "response": "SDK removed object information or error; maintain consistent application references and avoid destructive blind retries.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/taskMedia.ts",
+          "line": 91,
+          "expression": "requireSupabase().storage.from(BUCKET).remove([mediaPath(draft, draft.taskId, media, type.extension)])"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    },
+    {
+      "id": "OP-120",
+      "status": "source-observed",
+      "liveVerified": false,
+      "group": "storage",
+      "method": "POST",
+      "endpoint": "/storage/v1/object/task-request-media/{objectPath}",
+      "resource": "task-request-media",
+      "action": "upload",
+      "title": "upload task-request-media",
+      "access": "Authenticated object/bucket policies apply; receiving QR, task/chat/proof media, identity evidence and finance receipts have different readers.",
+      "request": "Authorized object path, validated nonempty binary file, MIME type and upload options. Follow exact feature limits and owner/path structure.",
+      "response": "SDK uploaded object path/id metadata or error. Upload does not save task/chat/profile metadata automatically.",
+      "evidence": [
+        {
+          "file": "apps/mobile/src/features/customer/taskMedia.ts",
+          "line": 161,
+          "expression": "client.storage.from(BUCKET).upload(path, bytes, { contentType: media.mimeType, upsert: false })"
+        }
+      ],
+      "details": "../supabase-surfaces.md"
+    }
+  ]
+}

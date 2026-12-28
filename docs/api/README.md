@@ -1,6 +1,12 @@
+<p align="center"><img src="../../apps/mobile/assets/brand/taskro-logo.png" alt="Taskro — You task, we take care" width="300"></p>
+
 # Taskro API integration handbook
 
 This handbook documents the implemented integration surfaces, including request construction, authorization, response handling, and cross-workspace prerequisites. All examples use synthetic identifiers or placeholders. They describe shapes, not live account credentials, valid task fixtures, or a promise that an operation will succeed.
+
+## 120-operation catalog
+
+[Browse the complete numbered catalog](operations/README.md) or [download its JSON inventory](operations/catalog.json). This curated edition contains **5 Taskro HTTP + 34 RPC + 55 direct record + 7 Auth + 19 Storage operations**. Each is a unique method/path template observed in source. The count excludes documentation delivery, local SDK helpers, repeated callers, query variants, RPC overloads, and framework-generated methods. Source presence is distinct from live production verification.
 
 ## Choose the correct API layer
 

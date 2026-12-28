@@ -20,7 +20,11 @@ let checked = 0;
 const failures = [];
 for (const file of files) {
  const source = (await readFile(file, 'utf8')).replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '');
- for (const match of source.matchAll(/!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)/g)) {
+ const destinations = [
+  ...source.matchAll(/!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)/g),
+  ...source.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi),
+ ];
+ for (const match of destinations) {
   const destination = match[1].replace(/^<|>$/g, '');
   // Root-relative destinations are website routes, not repository file paths.
   if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(destination)) continue;

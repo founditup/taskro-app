@@ -10,8 +10,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "docs:check": "node scripts/check-documentation-links.mjs && node scripts/generate-rpc-reference.mjs --check && node scripts/generate-api-guides.mjs --check",
-    "docs:generate": "node scripts/generate-rpc-reference.mjs && node scripts/generate-api-guides.mjs"
+    "docs:check": "node scripts/check-documentation-links.mjs && node scripts/generate-rpc-reference.mjs --check && node scripts/generate-api-guides.mjs --check && node scripts/generate-operational-catalog.mjs --check && node --test scripts/tests/operation-source-inventory.test.mjs",
+    "docs:generate": "node scripts/generate-rpc-reference.mjs && node scripts/generate-api-guides.mjs && node scripts/generate-operational-catalog.mjs"
   },
   "overrides": { "shell-quote": "^1.12.0" },
   "engines": { "node": ">=20" }
